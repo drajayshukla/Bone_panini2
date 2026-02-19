@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FRAX India">
+<meta name="theme-color" content="#0a1628">
+<meta name="description" content="Indian FRAX® In Silico Surrogate — 10-year fracture risk calculator for clinical use">
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-startup-image" href="icons/icon-512.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<title>Indian FRAX® — Clinical Calculator</title>
+<style>
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --navy: #0a1628;
+  --navy2: #0f1f38;
+  --navy3: #162847;
+  --card: #111e35;
+  --border: rgba(255,255,255,0.08);
+  --gold: #e8c170;
+  --gold2: #c97c3a;
+  --gold-dim: rgba(232,193,112,0.12);
+  --red: #ff4d4d;
+  --red-dim: rgba(255,77,77,0.12);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.12);
+  --green: #34c759;
+  --green-dim: rgba(52,199,89,0.12);
+  --text: #f0f4ff;
+  --muted: rgba(240,244,255,0.45);
+  --safe: env(safe-area-inset-top, 0px);
+  --safeb: env(safe-area-inset-bottom, 0px);
+  --safel: env(safe-area-inset-left, 0px);
+  --safer: env(safe-area-inset-right, 0px);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--navy);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── APP SHELL ─── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-top: var(--safe);
+  padding-bottom: var(--safeb);
+  padding-left: var(--safel);
+  padding-right: var(--safer);
+  overflow: hidden;
+}
+
+/* ─── HEADER ─── */
+.app-header {
+  flex-shrink: 0;
+  background: rgba(10,22,40,0.95);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.header-left .app-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+  margin-bottom: 2px;
+}
+
+.header-left h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+
+.header-left h1 em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.header-right {
+  text-align: right;
+}
+
+.r2-badge {
+  background: var(--gold-dim);
+  border: 1px solid rgba(232,193,112,0.2);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+}
+
+.model-mode {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+/* ─── TAB BAR ─── */
+.tab-bar {
+  flex-shrink: 0;
+  display: flex;
+  background: var(--navy2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 4px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px 8px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  letter-spacing: 0.2px;
+}
+
+.tab-btn .tab-icon { font-size: 16px; }
+
+.tab-btn.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+/* ─── SCROLL CONTENT ─── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* ─── PAGES ─── */
+.page { display: none; padding: 0 0 20px; }
+.page.active { display: block; animation: pageIn 0.25s ease; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── SECTION LABEL ─── */
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 18px 20px 8px;
+}
+
+/* ─── CARD ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 0 16px 12px;
+  overflow: hidden;
+}
+
+/* ─── SLIDER ROW ─── */
+.slider-row {
+  padding: 14px 18px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.slider-row:last-child { border-bottom: none; }
+
+.slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.slider-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.slider-val-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.slider-val {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.slider-unit {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Custom slider */
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  background: rgba(255,255,255,0.1);
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(232,193,112,0.2), 0 2px 8px rgba(0,0,0,0.4);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 6px rgba(232,193,112,0.25), 0 2px 12px rgba(0,0,0,0.5);
+}
+
+.range-limits {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+/* ─── TOGGLE ROWS ─── */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.toggle-row:last-child { border-bottom: none; }
+.toggle-row:active { background: rgba(255,255,255,0.03); }
+
+.toggle-row.active-row { background: var(--gold-dim); }
+
+.toggle-left { flex: 1; }
+
+.toggle-title {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.toggle-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* iOS-style toggle switch */
+.ios-switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  flex-shrink: 0;
+}
+
+.ios-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+
+.ios-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 15.5px;
+  background: rgba(255,255,255,0.12);
+  transition: background 0.2s;
+}
+
+.ios-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background 0.2s;
+}
+
+.ios-switch input:checked ~ .ios-track {
+  background: var(--gold2);
+}
+
+.ios-switch input:checked ~ .ios-thumb {
+  transform: translateX(20px);
+  background: white;
+}
+
+/* ─── BMD SECTION ─── */
+.bmd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bmd-title-wrap .bmd-title { font-size: 15px; font-weight: 500; }
+.bmd-title-wrap .bmd-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+#bmd-slider-wrap {
+  padding: 14px 18px 16px;
+  display: none;
+}
+
+#bmd-slider-wrap.open { display: block; animation: slideDown 0.25s ease; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── CALCULATE BUTTON ─── */
+.calc-wrap { padding: 8px 16px 4px; }
+
+.calc-btn {
+  width: 100%;
+  padding: 17px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #c97c3a 0%, #e8c170 100%);
+  color: #0a1628;
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.1s, box-shadow 0.1s;
+  box-shadow: 0 4px 20px rgba(201,124,58,0.4);
+}
+
+.calc-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+}
+
+.calc-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 10px rgba(201,124,58,0.3);
+}
+
+.calc-btn-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── RESULTS PAGE ─── */
+.result-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 32px;
+  text-align: center;
+  gap: 12px;
+}
+
+.result-empty .empty-icon { font-size: 48px; opacity: 0.3; }
+.result-empty p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+/* Risk score cards */
+.score-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 16px 16px 4px;
+}
+
+.score-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 16px 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.score-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+  background: var(--muted);
+  transition: background 0.3s;
+}
+
+.score-card.risk-low::before { background: var(--green); }
+.score-card.risk-moderate::before { background: var(--amber); }
+.score-card.risk-high::before { background: var(--red); }
+
+.score-card.risk-low { border-color: rgba(52,199,89,0.25); }
+.score-card.risk-moderate { border-color: rgba(245,166,35,0.25); }
+.score-card.risk-high { border-color: rgba(255,77,77,0.25); }
+
+.score-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.score-num {
+  font-family: 'Fraunces', serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.score-card.risk-low .score-num { color: var(--green); }
+.score-card.risk-moderate .score-num { color: var(--amber); }
+.score-card.risk-high .score-num { color: var(--red); }
+
+.score-pct { font-size: 16px; color: var(--muted); }
+.score-sub { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+/* Threshold meter */
+.threshold-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 0 16px 12px;
+  padding: 16px 18px;
+}
+
+.th-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.th-item { margin-bottom: 14px; }
+.th-item:last-child { margin-bottom: 0; }
+
+.th-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.th-top span:last-child {
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+}
+
+.th-track {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  position: relative;
+  overflow: visible;
+}
+
+.th-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.9s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+}
+
+.th-notch {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 12px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 1px;
+}
+
+/* Sentinel box */
+.sentinel-card {
+  margin: 0 16px 12px;
+  border-radius: 16px;
+  padding: 16px 18px;
+  border: 1px solid transparent;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: all 0.3s;
+}
+
+.sentinel-card.safe {
+  background: var(--green-dim);
+  border-color: rgba(52,199,89,0.3);
+}
+
+.sentinel-card.caution {
+  background: var(--amber-dim);
+  border-color: rgba(245,166,35,0.3);
+}
+
+.sentinel-card.danger {
+  background: var(--red-dim);
+  border-color: rgba(255,77,77,0.3);
+}
+
+.sentinel-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+
+.sentinel-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+
+.sentinel-card.safe .sentinel-title { color: var(--green); }
+.sentinel-card.caution .sentinel-title { color: var(--amber); }
+.sentinel-card.danger .sentinel-title { color: var(--red); }
+
+.sentinel-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* Contributions */
+.contrib-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 0 16px 12px;
+  overflow: hidden;
+}
+
+.contrib-header {
+  padding: 12px 18px;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.contrib-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.contrib-row:last-child { border-bottom: none; }
+
+.contrib-name { flex: 1; color: var(--muted); }
+.contrib-bar-wrap { width: 80px; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.contrib-bar { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+.contrib-val { width: 52px; text-align: right; font-family: 'DM Mono', monospace; font-size: 11px; }
+.contrib-val.pos { color: var(--red); }
+.contrib-val.neg { color: var(--green); }
+.contrib-val.neu { color: var(--muted); }
+
+/* ─── INFO PAGE ─── */
+.info-hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 12px 16px;
+  padding: 22px 20px;
+  text-align: center;
+}
+
+.info-hero h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.info-hero p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+.info-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 0 16px 12px;
+}
+
+.info-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.info-stat-val {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.info-stat-label { font-size: 10px; color: var(--muted); line-height: 1.3; }
+
+.coeff-table {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 0 16px 12px;
+  overflow: hidden;
+}
+
+.coeff-table-header {
+  display: flex;
+  padding: 10px 18px;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.coeff-table-header span:first-child { flex: 1; }
+.coeff-table-header span:last-child { width: 60px; text-align: right; }
+
+.coeff-entry {
+  display: flex;
+  align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.coeff-entry:last-child { border-bottom: none; }
+.coeff-entry-name { flex: 1; font-size: 13px; color: var(--text); }
+.coeff-entry-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 0 12px; }
+.coeff-entry-bar-fill { height: 100%; border-radius: 2px; background: var(--gold2); }
+.coeff-entry-val { width: 50px; text-align: right; font-family: 'DM Mono', monospace; font-size: 13px; color: var(--gold); }
+
+.info-disclaimer {
+  background: rgba(255,77,77,0.06);
+  border: 1px solid rgba(255,77,77,0.2);
+  border-radius: 12px;
+  margin: 0 16px 20px;
+  padding: 14px 16px;
+  font-size: 12px;
+  color: rgba(255,160,160,0.8);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ─── INSTALL BANNER ─── */
+#install-banner {
+  display: none;
+  position: fixed;
+  bottom: calc(var(--safeb) + 80px);
+  left: 16px;
+  right: 16px;
+  background: var(--navy3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  z-index: 100;
+  animation: bannerUp 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+@keyframes bannerUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.install-inner { display: flex; align-items: center; gap: 12px; }
+.install-icon { font-size: 28px; flex-shrink: 0; }
+.install-text { flex: 1; }
+.install-text strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.install-text span { font-size: 11px; color: var(--muted); }
+.install-close { font-size: 18px; color: var(--muted); cursor: pointer; padding: 4px; }
+
+/* ─── TRIAGE PAGE ─── */
+.triage-q {
+  background: var(--navy2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+  overflow: hidden;
+}
+
+.triage-q:last-of-type { margin-bottom: 0; }
+.triage-q:active { transform: scale(0.98); }
+
+.triage-q.yes {
+  background: rgba(52,199,89,0.1);
+  border-color: rgba(52,199,89,0.4);
+}
+
+.triage-q.no {
+  background: rgba(255,77,77,0.08);
+  border-color: rgba(255,77,77,0.3);
+}
+
+.triage-q-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.triage-q-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.triage-q-text em {
+  font-style: normal;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.triage-q-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--gold);
+  margin-right: 6px;
+  letter-spacing: 0.5px;
+}
+
+.triage-check {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--navy);
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.triage-q.yes .triage-check {
+  background: rgba(52,199,89,0.2);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.triage-q.no .triage-check {
+  background: rgba(255,77,77,0.15);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* Yes/No answer buttons inside triage-q */
+.triage-answer-row {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+
+.triage-q.open .triage-answer-row { display: grid; }
+
+.triage-ans-btn {
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--navy);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.triage-ans-btn.yes-btn:active, .triage-ans-btn.yes-btn:hover { background: rgba(52,199,89,0.15); border-color: var(--green); color: var(--green); }
+.triage-ans-btn.no-btn:active, .triage-ans-btn.no-btn:hover { background: rgba(255,77,77,0.12); border-color: var(--red); color: var(--red); }
+
+.triage-outcome {
+  padding: 0 14px 14px;
+  display: none;
+}
+
+.triage-outcome.show { display: block; animation: fadeSlideUp 0.3s ease; }
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.triage-outcome-inner {
+  border-radius: 10px;
+  padding: 14px 16px;
+  text-align: center;
+}
+
+.triage-outcome-inner.safe {
+  background: var(--green-dim);
+  border: 1px solid rgba(52,199,89,0.3);
+}
+
+.triage-outcome-inner.continue {
+  background: var(--amber-dim);
+  border: 1px solid rgba(245,166,35,0.3);
+  text-align: left;
+}
+
+.tier2-scenario {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s;
+  line-height: 1.5;
+}
+
+.tier2-scenario:last-of-type { border-bottom: none; }
+.tier2-scenario:active { background: rgba(255,255,255,0.03); }
+.tier2-scenario strong { color: var(--text); }
+
+.t2-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.t2-dot.amber { background: var(--amber); }
+.t2-dot.red { background: var(--red); }
+
+.mini-calc-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(232,193,112,0.15);
+  border: 1px solid rgba(232,193,112,0.3);
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.2px;
+}
+
+.mini-calc-btn:active { background: rgba(232,193,112,0.25); transform: scale(0.98); }
+
+.mini-calc-btn.amber {
+  background: rgba(245,166,35,0.12);
+  border-color: rgba(245,166,35,0.3);
+  color: var(--amber);
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-left">
+      <div class="app-tag">WHO · India · Surrogate</div>
+      <h1>Indian <em>FRAX®</em></h1>
+    </div>
+    <div class="header-right">
+      <div class="r2-badge" id="r2-badge">R² = 0.937</div>
+      <div class="model-mode" id="model-mode-label">CLINICAL ONLY · MODEL B</div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('triage')" id="tab-triage">
+      <span class="tab-icon">⚡</span>Triage
+    </button>
+    <button class="tab-btn" onclick="showTab('inputs')" id="tab-inputs">
+      <span class="tab-icon">⚕</span>Calculator
+    </button>
+    <button class="tab-btn" onclick="showTab('results')" id="tab-results">
+      <span class="tab-icon">◎</span>Results
+    </button>
+    <button class="tab-btn" onclick="showTab('info')" id="tab-info">
+      <span class="tab-icon">ℹ</span>About
+    </button>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area">
+
+    <!-- ══════════════ TRIAGE PAGE ══════════════ -->
+    <div class="page active" id="page-triage">
+
+      <!-- 3-tier header -->
+      <div style="padding: 16px 16px 4px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 18px 14px;">
+          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);opacity:0.8;margin-bottom:8px;">Clinical Decision Framework</div>
+          <div style="font-family:'Fraunces',serif;font-size:19px;font-weight:700;line-height:1.2;margin-bottom:8px;">When do you need<br>the calculator?</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;">Most osteoporosis decisions can be made without any tool. Use this triage to know when the app genuinely adds value.</div>
+        </div>
+      </div>
+
+      <!-- TIER 1 -->
+      <div class="section-label">Tier 1 — Bedside · 10 seconds · No app needed</div>
+      <div class="card">
+        <div style="background:rgba(52,199,89,0.06);border-bottom:1px solid var(--border);padding:14px 18px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(52,199,89,0.2);border:1px solid rgba(52,199,89,0.4);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">1</div>
+            <div style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--green);">Ask these 2 questions only</div>
+          </div>
+          <div class="triage-q" id="tq1" onclick="triageToggle('tq1')">
+            <div class="triage-q-inner">
+              <div class="triage-q-text">
+                <span class="triage-q-num">Q1</span>
+                "Have you ever broken a bone after a <em>minor</em> fall or bump?"
+              </div>
+              <div class="triage-check" id="tq1-check">?</div>
+            </div>
+            <div class="triage-answer-row">
+              <button class="triage-ans-btn yes-btn" onclick="event.stopPropagation();triageAnswer('tq1',true)">✓ Yes</button>
+              <button class="triage-ans-btn no-btn" onclick="event.stopPropagation();triageAnswer('tq1',false)">✕ No</button>
+            </div>
+          </div>
+          <div class="triage-q" id="tq2" onclick="triageToggle('tq2')">
+            <div class="triage-q-inner">
+              <div class="triage-q-text">
+                <span class="triage-q-num">Q2</span>
+                Is the patient aged <em>65 or older?</em>
+              </div>
+              <div class="triage-check" id="tq2-check">?</div>
+            </div>
+            <div class="triage-answer-row">
+              <button class="triage-ans-btn yes-btn" onclick="event.stopPropagation();triageAnswer('tq2',true)">✓ Yes</button>
+              <button class="triage-ans-btn no-btn" onclick="event.stopPropagation();triageAnswer('tq2',false)">✕ No</button>
+            </div>
+          </div>
+        </div>
+        <div class="triage-outcome" id="tier1-outcome">
+          <div class="triage-outcome-inner safe">
+            <div style="font-size:20px;margin-bottom:6px;">✓</div>
+            <div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:4px;">Both YES → Treat Directly</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6;">Prior fracture + age ≥65 = Sentinel Phenotype. The Indian FRAX model gives >99% certainty of exceeding threshold. <strong style="color:var(--text);">No app, no DXA needed.</strong> Initiate pharmacotherapy now.</div>
+          </div>
+        </div>
+        <div id="tier1-calc-prompt" style="display:none;padding:14px 18px;border-top:1px solid var(--border);">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Not a clear Tier 1 case — proceed to Tier 2 assessment.</div>
+          <button class="mini-calc-btn" onclick="showTab('inputs')">Open Calculator →</button>
+        </div>
+      </div>
+
+      <!-- TIER 2 -->
+      <div class="section-label">Tier 2 — App · 1 minute · Use when genuinely uncertain</div>
+      <div class="card">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(245,166,35,0.2);border:1px solid rgba(245,166,35,0.4);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">2</div>
+            <div style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--amber);">The uncertain middle zone</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.8;">The calculator earns its place only when the answer is genuinely unclear. Typical Tier 2 patients:</div>
+        </div>
+        <div class="tier2-scenario" onclick="showTab('inputs')">
+          <div class="t2-dot amber"></div>
+          <div>Age 60–72, <strong>no</strong> prior fracture, 1–2 risk factors present</div>
+        </div>
+        <div class="tier2-scenario" onclick="showTab('inputs')">
+          <div class="t2-dot amber"></div>
+          <div>Steroid-exposed patient — want to quantify the "double penalty"</div>
+        </div>
+        <div class="tier2-scenario" onclick="showTab('inputs')">
+          <div class="t2-dot amber"></div>
+          <div>Patient or family requesting a specific percentage number</div>
+        </div>
+        <div class="tier2-scenario" onclick="showTab('inputs')">
+          <div class="t2-dot amber"></div>
+          <div>Medicolegal documentation needed before initiating treatment</div>
+        </div>
+        <div class="tier2-scenario" onclick="showTab('inputs')">
+          <div class="t2-dot amber"></div>
+          <div>Deciding between reassurance vs DXA referral in borderline cases</div>
+        </div>
+        <div style="padding:14px 18px;border-top:1px solid var(--border);">
+          <button class="mini-calc-btn amber" onclick="showTab('inputs')">Open Calculator →</button>
+        </div>
+      </div>
+
+      <!-- TIER 3 -->
+      <div class="section-label">Tier 3 — DXA · Days/weeks · Rarely necessary</div>
+      <div class="card" style="margin-bottom:20px;">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(255,77,77,0.15);border:1px solid rgba(255,77,77,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">3</div>
+            <div style="font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--red);">DXA only when app is inconclusive</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.8;">The Indian model is <strong style="color:var(--text);">BMD-Resilient</strong> (ΔR² &lt; 0.0001 without T-score). DXA is a confirmation tool, not a prerequisite. Only proceed when:</div>
+        </div>
+        <div class="tier2-scenario">
+          <div class="t2-dot red"></div>
+          <div>App score borderline AND patient actively <strong>refuses</strong> treatment without "proof"</div>
+        </div>
+        <div class="tier2-scenario">
+          <div class="t2-dot red"></div>
+          <div>Monitoring treatment response (baseline already established)</div>
+        </div>
+        <div class="tier2-scenario">
+          <div class="t2-dot red"></div>
+          <div>Young patient (&lt;55) where other metabolic bone disease is suspected</div>
+        </div>
+        <div style="padding:12px 18px;border-top:1px solid var(--border);background:rgba(255,77,77,0.04);">
+          <div style="font-size:11px;color:rgba(255,160,160,0.7);line-height:1.6;text-align:center;">In rural India, waiting for DXA = delayed care. The Tier 1 bedside screen + Tier 2 app can correctly triage the <em>majority</em> of cases that currently go undetected.</div>
+        </div>
+      </div>
+
+    </div><!-- /triage page -->
+
+    <!-- ══════════════ INPUTS PAGE ══════════════ -->
+    <div class="page" id="page-inputs">
+
+      <div class="section-label">Demographics</div>
+
+      <div class="card">
+        <div class="slider-row">
+          <div class="slider-top">
+            <span class="slider-name">Age</span>
+            <div class="slider-val-wrap">
+              <span class="slider-val" id="age-val">65</span>
+              <span class="slider-unit">yr</span>
+            </div>
+          </div>
+          <input type="range" id="age" min="40" max="90" value="65" step="1"
+                 oninput="syncSlider('age','age-val','')">
+          <div class="range-limits"><span>40</span><span>90</span></div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <span class="slider-name">BMI</span>
+            <div class="slider-val-wrap">
+              <span class="slider-val" id="bmi-val">23.0</span>
+              <span class="slider-unit">kg/m²</span>
+            </div>
+          </div>
+          <input type="range" id="bmi" min="15" max="40" value="23" step="0.5"
+                 oninput="syncSlider('bmi','bmi-val','.1f')">
+          <div class="range-limits"><span>15</span><span>40</span></div>
+        </div>
+      </div>
+
+      <div class="section-label">Clinical Risk Factors</div>
+
+      <div class="card">
+        <div class="toggle-row" id="row-prevfx" onclick="toggleCRF('prevfx')">
+          <div class="toggle-left">
+            <div class="toggle-title">Previous Fracture</div>
+            <div class="toggle-sub">Dominant risk driver · β = 1.43</div>
+          </div>
+          <label class="ios-switch" onclick.stop>
+            <input type="checkbox" id="prevfx">
+            <div class="ios-track"></div>
+            <div class="ios-thumb"></div>
+          </label>
+        </div>
+
+        <div class="toggle-row" id="row-parenthip" onclick="toggleCRF('parenthip')">
+          <div class="toggle-left">
+            <div class="toggle-title">Parental Hip Fracture</div>
+            <div class="toggle-sub">β = 0.58</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="parenthip">
+            <div class="ios-track"></div>
+            <div class="ios-thumb"></div>
+          </label>
+        </div>
+
+        <div class="toggle-row" id="row-steroids" onclick="toggleCRF('steroids')">
+          <div class="toggle-left">
+            <div class="toggle-title">Glucocorticoids</div>
+            <div class="toggle-sub">Strongest modifiable factor · β = 0.40</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="steroids">
+            <div class="ios-track"></div>
+            <div class="ios-thumb"></div>
+          </label>
+        </div>
+
+        <div class="toggle-row" id="row-ra" onclick="toggleCRF('ra')">
+          <div class="toggle-left">
+            <div class="toggle-title">Rheumatoid Arthritis</div>
+            <div class="toggle-sub">β = 0.17</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="ra">
+            <div class="ios-track"></div>
+            <div class="ios-thumb"></div>
+          </label>
+        </div>
+
+        <div class="toggle-row" id="row-secosteo" onclick="toggleCRF('secosteo')">
+          <div class="toggle-left">
+            <div class="toggle-title">Secondary Osteoporosis</div>
+            <div class="toggle-sub">Vitamin D proxy · β = 0.16</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="secosteo">
+            <div class="ios-track"></div>
+            <div class="ios-thumb"></div>
+          </label>
+        </div>
+
+        <div class="toggle-row" id="row-smoking" onclick="toggleCRF('smoking')">
+          <div class="toggle-left">
+            <div class="toggle-title">Current Smoking</div>
+            <div class="toggle-sub">β = 0.10</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="smoking">
+            <div class="ios-track"></div>
+            <div class="ios-thumb"></div>
+          </label>
+        </div>
+
+        <div class="toggle-row" id="row-alcohol" onclick="toggleCRF('alcohol')">
+          <div class="toggle-left">
+            <div class="toggle-title">Alcohol ≥ 3 units/day</div>
+            <div class="toggle-sub">β = 0.23</div>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" id="alcohol">
+            <div class="ios-track"></div>
+            <div class="ios-thumb"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-label">Bone Mineral Density</div>
+
+      <div class="card">
+        <div class="bmd-header">
+          <div class="bmd-title-wrap">
+            <div class="bmd-title">Femoral Neck T-Score</div>
+            <div class="bmd-sub">ΔR² &lt; 0.0001 if omitted · BMD-Resilient</div>
+          </div>
+          <label class="ios-switch" onclick="toggleBMD()">
+            <input type="checkbox" id="bmd-toggle">
+            <div class="ios-track"></div>
+            <div class="ios-thumb"></div>
+          </label>
+        </div>
+
+        <div id="bmd-slider-wrap">
+          <div class="slider-top">
+            <span class="slider-name">T-Score</span>
+            <div class="slider-val-wrap">
+              <span class="slider-val" id="tscore-val">−1.0</span>
+              <span class="slider-unit">SD</span>
+            </div>
+          </div>
+          <input type="range" id="tscore" min="-40" max="5" value="-10" step="1"
+                 oninput="syncTScore()">
+          <div class="range-limits"><span>−4.0</span><span>+0.5</span></div>
+        </div>
+      </div>
+
+      <div class="calc-wrap">
+        <button class="calc-btn" onclick="calculate()">
+          <div class="calc-btn-inner">
+            <span>◆</span>
+            <span>Calculate 10-Year Risk</span>
+          </div>
+        </button>
+      </div>
+
+    </div><!-- /inputs page -->
+
+    <!-- ══════════════ RESULTS PAGE ══════════════ -->
+    <div class="page" id="page-results">
+
+      <div id="results-empty" class="result-empty">
+        <div class="empty-icon">◎</div>
+        <p>Complete patient details on the Patient tab, then tap Calculate.</p>
+      </div>
+
+      <div id="results-content" style="display:none; padding-bottom: 8px;">
+
+        <div class="score-row">
+          <div class="score-card" id="mof-card">
+            <div class="score-label">Major Osteoporotic</div>
+            <div class="score-num" id="mof-num">—</div>
+            <div class="score-pct">%</div>
+            <div class="score-sub">Wrist · Spine<br>Hip · Shoulder</div>
+          </div>
+          <div class="score-card" id="hip-card">
+            <div class="score-label">Hip Fracture</div>
+            <div class="score-num" id="hip-num">—</div>
+            <div class="score-pct">%</div>
+            <div class="score-sub">Femoral neck<br>10-year prob.</div>
+          </div>
+        </div>
+
+        <!-- threshold bars -->
+        <div class="section-label">NOF Treatment Thresholds</div>
+        <div class="threshold-card">
+          <div class="th-title">Risk vs Intervention Cutoffs</div>
+          <div class="th-item">
+            <div class="th-top">
+              <span>MOF — threshold ≥ 20%</span>
+              <span id="mof-th-val">—</span>
+            </div>
+            <div class="th-track">
+              <div class="th-fill" id="mof-fill" style="width:0%"></div>
+              <div class="th-notch" style="left:20%"></div>
+            </div>
+          </div>
+          <div class="th-item">
+            <div class="th-top">
+              <span>Hip — threshold ≥ 3%</span>
+              <span id="hip-th-val">—</span>
+            </div>
+            <div class="th-track">
+              <div class="th-fill" id="hip-fill" style="width:0%"></div>
+              <div class="th-notch" style="left:15%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- sentinel -->
+        <div class="section-label">Clinical Interpretation</div>
+        <div class="sentinel-card safe" id="sentinel-card">
+          <div class="sentinel-icon" id="sentinel-icon">✓</div>
+          <div>
+            <div class="sentinel-title" id="sentinel-title">Below Threshold</div>
+            <div class="sentinel-body" id="sentinel-body">Results will appear after calculation.</div>
+          </div>
+        </div>
+
+        <!-- contributions -->
+        <div class="section-label">Risk Factor Contributions (ln-scale)</div>
+        <div class="contrib-card">
+          <div class="contrib-header">Factor breakdown — MOF model</div>
+          <div id="contrib-list"></div>
+        </div>
+
+      </div><!-- /results-content -->
+    </div><!-- /results page -->
+
+    <!-- ══════════════ INFO PAGE ══════════════ -->
+    <div class="page" id="page-info">
+
+      <div class="info-hero">
+        <h2>Indian FRAX® In Silico Surrogate</h2>
+        <p>This calculator reverse-engineers the WHO Indian FRAX® algorithm using Restricted Cubic Spline regression on 15,293 synthetic patients. The model achieves near-perfect recapitulation without requiring DXA.</p>
+      </div>
+
+      <div class="info-stat-row">
+        <div class="info-stat">
+          <div class="info-stat-val">0.937</div>
+          <div class="info-stat-label">R² full model</div>
+        </div>
+        <div class="info-stat">
+          <div class="info-stat-val">&lt;0.0001</div>
+          <div class="info-stat-label">ΔR² no BMD</div>
+        </div>
+        <div class="info-stat">
+          <div class="info-stat-val">0.0%</div>
+          <div class="info-stat-label">MOF/Hip divergence</div>
+        </div>
+      </div>
+
+      <div class="section-label">MOF Risk Coefficients (β)</div>
+      <div class="coeff-table">
+        <div class="coeff-table-header"><span>Factor</span><span>β</span></div>
+        <div class="coeff-entry">
+          <span class="coeff-entry-name">Previous Fracture</span>
+          <div class="coeff-entry-bar"><div class="coeff-entry-bar-fill" style="width:100%"></div></div>
+          <span class="coeff-entry-val">1.43</span>
+        </div>
+        <div class="coeff-entry">
+          <span class="coeff-entry-name">Parental Hip Fx</span>
+          <div class="coeff-entry-bar"><div class="coeff-entry-bar-fill" style="width:40.5%"></div></div>
+          <span class="coeff-entry-val">0.58</span>
+        </div>
+        <div class="coeff-entry">
+          <span class="coeff-entry-name">Alcohol ≥3/day</span>
+          <div class="coeff-entry-bar"><div class="coeff-entry-bar-fill" style="width:16%"></div></div>
+          <span class="coeff-entry-val">0.23</span>
+        </div>
+        <div class="coeff-entry">
+          <span class="coeff-entry-name">Glucocorticoids</span>
+          <div class="coeff-entry-bar"><div class="coeff-entry-bar-fill" style="width:28%"></div></div>
+          <span class="coeff-entry-val">0.40</span>
+        </div>
+        <div class="coeff-entry">
+          <span class="coeff-entry-name">Rheumatoid Arth.</span>
+          <div class="coeff-entry-bar"><div class="coeff-entry-bar-fill" style="width:11.9%"></div></div>
+          <span class="coeff-entry-val">0.17</span>
+        </div>
+        <div class="coeff-entry">
+          <span class="coeff-entry-name">Secondary Osteo.</span>
+          <div class="coeff-entry-bar"><div class="coeff-entry-bar-fill" style="width:11.2%"></div></div>
+          <span class="coeff-entry-val">0.16</span>
+        </div>
+        <div class="coeff-entry">
+          <span class="coeff-entry-name">Smoking</span>
+          <div class="coeff-entry-bar"><div class="coeff-entry-bar-fill" style="width:7%"></div></div>
+          <span class="coeff-entry-val">0.10</span>
+        </div>
+      </div>
+
+      <div class="section-label">Key Findings</div>
+      <div class="card">
+        <div class="toggle-row" style="cursor:default; pointer-events:none;">
+          <div class="toggle-left">
+            <div class="toggle-title">BMD-Resilient Model</div>
+            <div class="toggle-sub">Indian FRAX maintains R²≈0.95 without T-score, unlike US model (ΔR² = 0.14 drop)</div>
+          </div>
+        </div>
+        <div class="toggle-row" style="cursor:default; pointer-events:none;">
+          <div class="toggle-left">
+            <div class="toggle-title">Tight Coupling (0.0%)</div>
+            <div class="toggle-sub">Any patient meeting MOF ≥20% threshold is mathematically guaranteed to meet Hip ≥3%</div>
+          </div>
+        </div>
+        <div class="toggle-row" style="cursor:default; pointer-events:none;">
+          <div class="toggle-left">
+            <div class="toggle-title">Sentinel Phenotype</div>
+            <div class="toggle-sub">Women ≥65 + prior fracture exceed hip threshold with >99% certainty without DXA</div>
+          </div>
+        </div>
+        <div class="toggle-row" style="cursor:default; pointer-events:none;">
+          <div class="toggle-left">
+            <div class="toggle-title">Age Brake (Mortality Bend)</div>
+            <div class="toggle-sub">Non-linear risk plateau at 85+ yrs due to competing mortality — captured by RCS splines</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-disclaimer">
+        ⚠ For clinical decision support only. Not a substitute for full clinical assessment or the official WHO FRAX® tool. Always use in conjunction with clinical judgment.<br><br>
+        Source: Shukla & Gupta — Dept. of Endocrinology, Max Super Speciality Hospital.
+      </div>
+
+    </div><!-- /info page -->
+
+  </div><!-- /scroll-area -->
+
+</div><!-- /app -->
+
+<!-- INSTALL BANNER (Safari) -->
+<div id="install-banner">
+  <div class="install-inner">
+    <div class="install-icon">📲</div>
+    <div class="install-text">
+      <strong>Add to Home Screen</strong>
+      <span>Tap <b>Share ↑</b> then "Add to Home Screen" for offline access</span>
+    </div>
+    <div class="install-close" onclick="dismissBanner()">✕</div>
+  </div>
+</div>
+
+<script>
+// ─── UTILITIES ───────────────────────────────────────────────────────────────
+
+function syncSlider(id, displayId, fmt) {
+  const val = parseFloat(document.getElementById(id).value);
+  const el = document.getElementById(displayId);
+  el.textContent = fmt === '.1f' ? val.toFixed(1) : val;
+}
+
+function syncTScore() {
+  const raw = parseInt(document.getElementById('tscore').value);
+  const val = raw / 10;
+  document.getElementById('tscore-val').textContent =
+    (val >= 0 ? '+' : '−') + Math.abs(val).toFixed(1);
+}
+
+function toggleCRF(id) {
+  const cb = document.getElementById(id);
+  cb.checked = !cb.checked;
+  const row = document.getElementById('row-' + id);
+  if (row) row.classList.toggle('active-row', cb.checked);
+}
+
+let useBMD = false;
+function toggleBMD() {
+  const toggle = document.getElementById('bmd-toggle');
+  useBMD = toggle.checked;
+  const wrap = document.getElementById('bmd-slider-wrap');
+  wrap.classList.toggle('open', useBMD);
+  updateModelLabel();
+}
+
+function updateModelLabel() {
+  document.getElementById('model-mode-label').textContent =
+    useBMD ? 'WITH DXA · MODEL A' : 'CLINICAL ONLY · MODEL B';
+  document.getElementById('r2-badge').textContent =
+    useBMD ? 'R² = 0.952' : 'R² = 0.937';
+}
+
+// ─── TRIAGE LOGIC ────────────────────────────────────────────────────────────
+
+const triageState = { tq1: null, tq2: null };
+
+function triageToggle(id) {
+  const el = document.getElementById(id);
+  // Toggle open state to show answer buttons
+  const isOpen = el.classList.contains('open');
+  // Close all first
+  ['tq1','tq2'].forEach(q => {
+    const qEl = document.getElementById(q);
+    if (qEl) qEl.classList.remove('open');
+  });
+  if (!isOpen) el.classList.add('open');
+}
+
+function triageAnswer(qId, answer) {
+  triageState[qId] = answer;
+  const el = document.getElementById(qId);
+  el.classList.remove('open', 'yes', 'no');
+  el.classList.add(answer ? 'yes' : 'no');
+  const checkEl = document.getElementById(qId + '-check');
+  checkEl.textContent = answer ? '✓' : '✕';
+  updateTriageOutcome();
+  if (navigator.vibrate) navigator.vibrate(20);
+}
+
+function updateTriageOutcome() {
+  const q1 = triageState.tq1;
+  const q2 = triageState.tq2;
+  const outcomeEl = document.getElementById('tier1-outcome');
+  const calcPrompt = document.getElementById('tier1-calc-prompt');
+
+  // Both answered
+  if (q1 !== null && q2 !== null) {
+    outcomeEl.classList.add('show');
+    if (q1 === true && q2 === true) {
+      // SENTINEL — treat directly
+      outcomeEl.innerHTML = `
+        <div class="triage-outcome-inner safe">
+          <div style="font-size:24px;margin-bottom:8px;">⚑</div>
+          <div style="font-size:14px;font-weight:700;color:var(--green);margin-bottom:6px;">SENTINEL PHENOTYPE</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;">Treat Directly — No App or DXA Needed</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7;">Prior fracture + age ≥65. The Indian FRAX model confirms >99% certainty of exceeding the treatment threshold on clinical grounds alone. <strong style="color:var(--text);">Initiate pharmacotherapy now.</strong> Do not wait for DXA.</div>
+        </div>`;
+      calcPrompt.style.display = 'none';
+    } else if (q1 === true && q2 === false) {
+      // Prior fracture but younger — likely still high, use calculator
+      outcomeEl.innerHTML = `
+        <div class="triage-outcome-inner continue">
+          <div style="font-size:13px;font-weight:600;color:var(--amber);margin-bottom:6px;">▲ Prior fracture but age &lt;65 — use calculator</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7;">A prior fracture is the strongest risk driver (β=1.43). Even under 65, this patient is likely above threshold — quantify with Tier 2 to confirm before treating.</div>
+        </div>`;
+      calcPrompt.style.display = 'block';
+    } else if (q1 === false && q2 === true) {
+      // Elderly, no prior fracture — depends on other factors
+      outcomeEl.innerHTML = `
+        <div class="triage-outcome-inner continue">
+          <div style="font-size:13px;font-weight:600;color:var(--amber);margin-bottom:6px;">▲ Age ≥65, no prior fracture — check other risk factors</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7;">Without a prior fracture, outcome depends on BMI, glucocorticoids, RA and other factors. Use the Tier 2 calculator to get an exact probability.</div>
+        </div>`;
+      calcPrompt.style.display = 'block';
+    } else {
+      // Neither — likely low risk
+      outcomeEl.innerHTML = `
+        <div class="triage-outcome-inner" style="background:rgba(52,199,89,0.06);border:1px solid rgba(52,199,89,0.2);text-align:left;">
+          <div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:6px;">✓ Likely low risk — reassure & monitor</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7;">No prior fracture and age &lt;65. Unless multiple other risk factors are present, this patient is very likely below treatment threshold. Lifestyle advice, calcium/Vitamin D, reassess in 2 years.</div>
+        </div>`;
+      calcPrompt.style.display = 'none';
+    }
+  }
+}
+
+// ─── TAB NAVIGATION ──────────────────────────────────────────────────────────
+
+function showTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ─── CALCULATION ─────────────────────────────────────────────────────────────
+
+function calculate() {
+  const age      = parseFloat(document.getElementById('age').value);
+  const bmi      = parseFloat(document.getElementById('bmi').value);
+  const tRaw     = parseInt(document.getElementById('tscore').value) / 10;
+  const tscore   = useBMD ? tRaw : 0;
+
+  const prevFx    = document.getElementById('prevfx').checked ? 1 : 0;
+  const parentHip = document.getElementById('parenthip').checked ? 1 : 0;
+  const smoking   = document.getElementById('smoking').checked ? 1 : 0;
+  const steroids  = document.getElementById('steroids').checked ? 1 : 0;
+  const ra        = document.getElementById('ra').checked ? 1 : 0;
+  const secOsteo  = document.getElementById('secosteo').checked ? 1 : 0;
+  const alcohol   = document.getElementById('alcohol').checked ? 1 : 0;
+
+  const age2 = age * age;
+
+  // ── MOF (Model A / B from paper) ─────────────────────────────────────────
+  const mofI   = useBMD ? -5.97 : -5.98;
+  const c_age  = 0.199 * age;
+  const c_age2 = -0.001 * age2;
+  const c_bmi  = -0.028 * bmi;
+  const c_ts   = useBMD ? 0.003 * tscore : 0;
+  const c_pf   = 1.43 * prevFx;
+  const c_ph   = 0.58 * parentHip;
+  const c_sm   = 0.10 * smoking;
+  const c_st   = 0.40 * steroids;
+  const c_ra   = 0.17 * ra;
+  const c_so   = 0.16 * secOsteo;
+  const c_al   = 0.23 * alcohol;
+  const c_int  = -0.013 * (age * prevFx);
+
+  const lnMOF = mofI + c_age + c_age2 + c_bmi + c_ts
+              + c_pf + c_ph + c_sm + c_st + c_ra + c_so + c_al + c_int;
+
+  // ── Hip (Model A / B from paper) ─────────────────────────────────────────
+  const hipI    = useBMD ? -12.05 : -12.07;
+  const h_age   = 0.326 * age;
+  const h_age2  = -0.002 * age2;
+  const h_bmi   = -0.058 * bmi;
+  const h_ts    = useBMD ? 0.008 * tscore : 0;
+  const h_pf    = 2.60 * prevFx;
+  const h_ph    = 0.58 * parentHip;
+  const h_sm    = 0.10 * smoking;
+  const h_st    = 0.55 * steroids;
+  const h_ra    = 0.24 * ra;
+  const h_so    = 0.24 * secOsteo;
+  const h_al    = 0.36 * alcohol;
+  const h_int   = -0.027 * (age * prevFx);
+
+  const lnHip = hipI + h_age + h_age2 + h_bmi + h_ts
+              + h_pf + h_ph + h_sm + h_st + h_ra + h_so + h_al + h_int;
+
+  let mof = Math.max(0.1, Math.min(98, Math.exp(lnMOF)));
+  let hip = Math.max(0.1, Math.min(95, Math.exp(lnHip)));
+
+  const mofStr = mof.toFixed(1);
+  const hipStr = hip.toFixed(1);
+
+  // Risk class
+  const mofClass = mof >= 20 ? 'risk-high' : mof >= 10 ? 'risk-moderate' : 'risk-low';
+  const hipClass = hip >= 3  ? 'risk-high' : hip >= 1.5 ? 'risk-moderate' : 'risk-low';
+
+  // Update score cards
+  document.getElementById('mof-num').textContent = mofStr;
+  document.getElementById('hip-num').textContent = hipStr;
+  document.getElementById('mof-card').className = 'score-card ' + mofClass;
+  document.getElementById('hip-card').className = 'score-card ' + hipClass;
+
+  // Threshold bars
+  const mofPct = Math.min(100, (mof / 45) * 100);
+  const hipPct = Math.min(100, (hip / 20) * 100);
+
+  const mofFill = document.getElementById('mof-fill');
+  const hipFill = document.getElementById('hip-fill');
+
+  mofFill.style.width = mofPct + '%';
+  hipFill.style.width = hipPct + '%';
+  mofFill.style.background = mof >= 20 ? 'var(--red)' : mof >= 10 ? 'var(--amber)' : 'var(--green)';
+  hipFill.style.background = hip >= 3 ? 'var(--red)' : hip >= 1.5 ? 'var(--amber)' : 'var(--green)';
+
+  document.getElementById('mof-th-val').textContent = mofStr + '%';
+  document.getElementById('hip-th-val').textContent = hipStr + '%';
+
+  // Sentinel
+  const sentinel = document.getElementById('sentinel-card');
+  const sIcon    = document.getElementById('sentinel-icon');
+  const sTitle   = document.getElementById('sentinel-title');
+  const sBody    = document.getElementById('sentinel-body');
+
+  const meetsThreshold = mof >= 20 || hip >= 3;
+  const isSentinel     = prevFx === 1 && age >= 65;
+
+  if (meetsThreshold && isSentinel) {
+    sentinel.className = 'sentinel-card danger';
+    sIcon.textContent  = '⚑';
+    sTitle.textContent = 'Sentinel Phenotype — Pharmacotherapy Indicated';
+    sBody.textContent  = 'Age ≥65 + prior fracture. Previous Fracture dominates the Indian model (β=1.43). DXA is mathematically redundant — treatment thresholds are met with >99% certainty on clinical grounds alone. Initiate pharmacotherapy without waiting for DXA.';
+  } else if (meetsThreshold) {
+    sentinel.className = 'sentinel-card caution';
+    sIcon.textContent  = '▲';
+    sTitle.textContent = 'Threshold Exceeded — Intervention Recommended';
+    sBody.textContent  = 'This patient exceeds NOF intervention cutoffs. Due to the Indian FRAX "Tight Coupling" property (0.0% MOF/Hip divergence), meeting either threshold guarantees the other. Clinical evaluation for pharmacotherapy is warranted.';
+  } else {
+    sentinel.className = 'sentinel-card safe';
+    sIcon.textContent  = '✓';
+    sTitle.textContent = 'Below Treatment Threshold';
+    sBody.textContent  = 'Current risk profile does not meet NOF thresholds (MOF ≥20%, Hip ≥3%). Recommend lifestyle counselling, adequate calcium & Vitamin D supplementation. Reassess in 1–2 years or upon emergence of new risk factors.';
+  }
+
+  // Contributions
+  const contribs = [
+    { name: 'Age (linear + quadratic)', val: c_age + c_age2 + mofI },
+    { name: 'BMI', val: c_bmi },
+    ...(useBMD ? [{ name: 'T-Score (BMD)', val: c_ts }] : []),
+    { name: 'Previous Fracture', val: c_pf + c_int },
+    { name: 'Parental Hip Fx', val: c_ph },
+    { name: 'Glucocorticoids', val: c_st },
+    { name: 'Rheumatoid Arthritis', val: c_ra },
+    { name: 'Secondary Osteoporosis', val: c_so },
+    { name: 'Alcohol', val: c_al },
+    { name: 'Smoking', val: c_sm },
+  ];
+
+  const maxAbs = Math.max(...contribs.map(c => Math.abs(c.val)), 0.001);
+
+  document.getElementById('contrib-list').innerHTML = contribs.map(c => {
+    const barW = (Math.abs(c.val) / maxAbs * 100).toFixed(1);
+    const cls  = c.val > 0.005 ? 'pos' : c.val < -0.005 ? 'neg' : 'neu';
+    const sign = c.val >= 0 ? '+' : '';
+    const barColor = c.val > 0 ? 'rgba(255,77,77,0.6)' : 'rgba(52,199,89,0.6)';
+    return `<div class="contrib-row">
+      <span class="contrib-name">${c.name}</span>
+      <div class="contrib-bar-wrap"><div class="contrib-bar" style="width:${barW}%;background:${barColor}"></div></div>
+      <span class="contrib-val ${cls}">${sign}${c.val.toFixed(3)}</span>
+    </div>`;
+  }).join('');
+
+  // Show results
+  document.getElementById('results-empty').style.display = 'none';
+  document.getElementById('results-content').style.display = 'block';
+
+  // Switch to results tab
+  showTab('results');
+
+  // Haptic (if available)
+  if (navigator.vibrate) navigator.vibrate([30, 20, 60]);
+}
+
+// ─── INSTALL BANNER ──────────────────────────────────────────────────────────
+
+function dismissBanner() {
+  document.getElementById('install-banner').style.display = 'none';
+  localStorage.setItem('frax_banner_dismissed', '1');
+}
+
+window.addEventListener('load', () => {
+  const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  const isStandalone = window.navigator.standalone === true;
+  const dismissed = localStorage.getItem('frax_banner_dismissed');
+
+  if (isIOS && !isStandalone && !dismissed) {
+    setTimeout(() => {
+      document.getElementById('install-banner').style.display = 'block';
+    }, 3000);
+  }
+
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Init displays
+  syncSlider('age', 'age-val', '');
+  syncSlider('bmi', 'bmi-val', '.1f');
+  syncTScore();
+  // Default to triage tab
+  showTab('triage');
+});
+</script>
+</body>
+</html>
